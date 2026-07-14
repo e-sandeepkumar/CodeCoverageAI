@@ -1,0 +1,24 @@
+# Core
+javalang>=0.13.0
+PyYAML>=6.0.1
+GitPython>=3.1.43
+
+# Default llm.provider (copilot) needs no extra package here — it talks to
+# the local vscode-extension/copilot-test-bridge/ over stdlib urllib. See
+# that extension's own README for its (Node/npm) build requirements.
+
+# Optional: only needed if llm.provider: anthropic in config.
+# anthropic>=0.40.0
+
+# Preferred Java parsing backend (optional — the agent falls back to
+# javalang automatically if these aren't installed).
+tree-sitter>=0.21.3
+tree-sitter-java>=0.21.0
+
+# Optional: LangGraph-based orchestration (optional — main.py falls back to
+# plain sequential execution automatically if this isn't installed).
+langgraph>=0.2.0
+
+# Dev / testing
+pytest>=8.0.0
+pytest-cov>=5.0.0

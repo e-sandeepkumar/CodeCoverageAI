@@ -1,0 +1,116 @@
+# Default configuration for the Intelligent Test Case Agent.
+# Copy to config/local_config.yaml and override per project; pass
+# --config path/to/file.yaml on the CLI to use a custom file.
+
+project:
+  # Root of the Spring Boot project to analyze (absolute or relative path).
+  root: "/Users/sandeepkumare/Documents/sphuta-tms-freelancer/"
+  main_source_dir: "src/main/java"
+  test_source_dir: "src/test/java"
+
+scanning:
+  # Class-name suffixes / annotations used to classify source files.
+  include_types:
+    controller:
+      annotations: ["RestController", "Controller"]
+      name_suffixes: ["Controller"]
+    service:
+      annotations: ["Service"]
+      name_suffixes: ["Service", "ServiceImpl"]
+    repository:
+      annotations: ["Repository"]
+      name_suffixes: ["Repository", "Dao"]
+    util:
+      annotations: []
+      name_suffixes: ["Util", "Utils", "Helper"]
+    configuration:
+      annotations: ["Configuration"]
+      name_suffixes: ["Config", "Configuration"]
+
+  # Anything matching these is skipped even if it matches an include rule above.
+  ignore_annotations: ["Entity", "Document", "Embeddable", "MappedSuperclass"]
+  ignore_name_suffixes: ["Dto", "DTO", "Entity", "Model", "Constants", "Request", "Response"]
+  ignore_path_fragments: ["/dto/", "/entity/", "/entities/", "/model/", "/models/", "/constants/"]
+
+parser:
+  # "tree_sitter" (preferred) or "javalang" (pure-python fallback, no compiled grammar needed)
+  backend: "tree_sitter"
+
+maven:
+  executable: "mvn"
+  coverage_goal: ["clean", "test", "jacoco:report"]
+  test_goal: ["test"]
+  timeout_seconds: 1800
+  jacoco_report_path: "target/site/jacoco/jacoco.xml"
+  # If pom.xml doesn't already declare jacoco-maven-plugin, insert it
+  # (prepare-agent + report executions) before the first coverage run.
+  # Surgical text insertion, not a full pom.xml rewrite — see pom_manager.py.
+  auto_add_jacoco_plugin: true
+  # Maven aborts the whole build on the first failing test by default, which
+  # would stop it before jacoco:report ever runs. Set true so baseline/final
+  # coverage measurement tolerates pre-existing failing tests elsewhere in
+  # the project. Only affects the coverage run — mvn test (used to verify
+  # the agent's own newly generated tests, Step 9) always fails on failure.
+  ignore_preexisting_test_failures: true
+  jacoco_plugin_version: "0.8.12"
+  # A project with zero test classes at all never produces jacoco.xml, no
+  # matter how many times mvn runs (JaCoCo only writes execution data once
+  # some instrumented test JVM actually runs). Set true (default) to treat
+  # that as an empty baseline (every class starts "uncovered") instead of
+  # aborting — this is what makes the agent usable on a brand-new Spring
+  # Boot project with no tests yet. Set false to require a real baseline
+  # coverage report to already be producible before the agent does anything.
+  bootstrap_when_no_coverage_data: true
+
+llm:
+  # "copilot" (GitHub Copilot Chat via the local VS Code bridge extension —
+  # see vscode-extension/copilot-test-bridge/) or "anthropic" (Claude API
+  # directly, requires ANTHROPIC_API_KEY).
+  provider: "copilot"
+  # For provider: copilot, this must exactly match the Copilot Chat model
+  # family id (verify with the bridge's "List Available Models" command —
+  # see vscode-extension/copilot-test-bridge/README.md). The bridge refuses
+  # to serve a response from any other model family.
+  model: "gpt-5-mini"
+  # Only used when provider: copilot.
+  copilot_bridge_url: "http://127.0.0.1:4319"
+  max_tokens: 4096
+  temperature: 0.2
+  # Hard ceiling on estimated tokens per single generation call; the
+  # generator trims context (fewer uncovered methods per call) to respect it.
+  max_context_tokens: 6000
+
+generation:
+  max_retries: 3
+  # DAO/DAOImpl classes that inject JdbcTemplate/NamedParameterJdbcTemplate
+  # get deterministic (no-LLM) tests for recognized query/queryForObject/
+  # update call shapes; anything unrecognized still falls back to the LLM.
+  # Set false to always use the LLM, even for DAO classes.
+  enable_deterministic_dao: true
+  edge_cases:
+    - null_arguments
+    - empty_collections
+    - exceptions
+    - invalid_input
+    - boundary_values
+    - optional_empty
+    - repository_returns_null
+    - repository_throws_exception
+    - service_exceptions
+    - controller_http_errors
+
+git:
+  enabled: true
+  backup_branch_prefix: "test-agent-backup"
+  auto_commit: false
+
+cache:
+  enabled: true
+  directory: ".test_agent_cache"
+
+report:
+  output_path: "test-agent-report.md"
+
+logging:
+  level: "INFO"
+  file: null

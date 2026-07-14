@@ -1,0 +1,33 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "intelligent-test-case-agent"
+version = "0.1.0"
+description = "Intelligent Test Case Agent: automated JUnit coverage improvement for Java Spring Boot projects"
+readme = "README.md"
+requires-python = ">=3.12"
+license = { text = "MIT" }
+dependencies = [
+    "javalang>=0.13.0",
+    "PyYAML>=6.0.1",
+    "GitPython>=3.1.43",
+]
+# Note: the default llm.provider (copilot) needs no extra Python package —
+# it talks to the local bridge extension over stdlib urllib.
+
+[project.optional-dependencies]
+tree-sitter = ["tree-sitter>=0.21.3", "tree-sitter-java>=0.21.0"]
+langgraph = ["langgraph>=0.2.0"]
+anthropic = ["anthropic>=0.40.0"]
+dev = ["pytest>=8.0.0", "pytest-cov>=5.0.0"]
+
+[project.scripts]
+test-agent = "agent.main:main"
+
+[tool.setuptools.packages.find]
+include = ["agent*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

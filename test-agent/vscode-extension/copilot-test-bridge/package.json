@@ -1,0 +1,52 @@
+{
+  "name": "copilot-test-bridge",
+  "displayName": "Copilot Test Bridge",
+  "description": "Exposes VS Code's Copilot Chat language model (pinned to a single model family, e.g. GPT-5 mini) over a local HTTP endpoint so the Intelligent Test Case Agent (a standalone Python CLI) can request test generation from it.",
+  "version": "0.1.0",
+  "publisher": "local-dev",
+  "private": true,
+  "engines": {
+    "vscode": "^1.93.0"
+  },
+  "categories": ["Other"],
+  "activationEvents": ["onStartupFinished"],
+  "main": "./out/extension.js",
+  "contributes": {
+    "commands": [
+      { "command": "copilotTestBridge.start", "title": "Copilot Test Bridge: Start" },
+      { "command": "copilotTestBridge.stop", "title": "Copilot Test Bridge: Stop" },
+      { "command": "copilotTestBridge.status", "title": "Copilot Test Bridge: Show Status" },
+      { "command": "copilotTestBridge.listModels", "title": "Copilot Test Bridge: List Available Models" }
+    ],
+    "configuration": {
+      "title": "Copilot Test Bridge",
+      "properties": {
+        "copilotTestBridge.port": {
+          "type": "number",
+          "default": 4319,
+          "description": "Local port the bridge listens on. Must match llm.copilot_bridge_url in the agent's config."
+        },
+        "copilotTestBridge.vendor": {
+          "type": "string",
+          "default": "copilot",
+          "description": "Language model vendor id passed to vscode.lm.selectChatModels()."
+        },
+        "copilotTestBridge.modelFamily": {
+          "type": "string",
+          "default": "gpt-5-mini",
+          "description": "Copilot chat model family id to pin generation to. This must exactly match a family id VS Code resolves for your Copilot subscription — run 'Copilot Test Bridge: List Available Models' to see the exact strings available, since the catalog is controlled by GitHub/Copilot Chat and can change independently of this extension."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "vscode:prepublish": "tsc -p ./",
+    "compile": "tsc -p ./",
+    "watch": "tsc -watch -p ./"
+  },
+  "devDependencies": {
+    "@types/vscode": "^1.93.0",
+    "@types/node": "^20.0.0",
+    "typescript": "^5.5.0"
+  }
+}

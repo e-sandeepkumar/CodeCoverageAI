@@ -1,0 +1,21 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Test Coverage Agent: Improve Coverage",
+      "type": "shell",
+      "command": "/Users/sandeepkumare/AI-Agents_projects/CodeCoverageAI/test-agent/bin/run-test-agent.sh",
+      "args": ["${workspaceFolder}"],
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated",
+        "clear": true
+      },
+      "problemMatcher": [],
+      "group": {
+        "kind": "build",
+        "isDefault": false
+      }
+    }
+  ]
+}
